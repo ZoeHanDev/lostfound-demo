@@ -1,0 +1,398 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>拾光 · 校园失物 AI 匹配助手｜交互原型</title>
+<link rel="stylesheet" href="https://miaoda.feishu.cn/fonts/css2?family=Noto+Sans+SC:wght@300;400;500;700&display=swap">
+<style>
+  :root{
+    --ink:#12161f; --muted:#6b7280; --line:#e6e8ee;
+    --bg:#f1f3f7; --card:#ffffff; --accent:#2f5bff; --accent-soft:#eef2ff;
+    --ok:#0f9d63; --warn:#c47b12; --soft:#f7f8fb;
+    --font: "Noto Sans SC", "PingFang SC", "Microsoft YaHei", system-ui, sans-serif;
+  }
+  *{box-sizing:border-box;}
+  body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--font);-webkit-font-smoothing:antialiased;}
+  header.topbar{position:sticky;top:0;z-index:20;background:rgba(255,255,255,.86);
+    backdrop-filter:saturate(160%) blur(10px);border-bottom:1px solid var(--line);}
+  .topbar-inner{max-width:1180px;margin:0 auto;padding:14px 28px;display:flex;align-items:center;gap:14px;}
+  .brand{display:flex;align-items:center;gap:9px;font-weight:700;font-size:16px;letter-spacing:.3px;}
+  .brand-mark{width:26px;height:26px;border-radius:8px;background:linear-gradient(135deg,#2f5bff,#7c9bff);
+    display:flex;align-items:center;justify-content:center;color:#fff;font-size:13px;font-weight:700;}
+  .topbar-note{margin-left:auto;font-size:12px;color:var(--muted);display:flex;gap:10px;align-items:center;}
+  .pill{background:var(--accent-soft);color:#3b52c8;padding:4px 10px;border-radius:999px;font-size:12px;}
+
+  .wrap{max-width:1180px;margin:0 auto;padding:30px 28px 56px;display:grid;
+    grid-template-columns:392px 1fr;gap:34px;align-items:start;}
+  @media (max-width:900px){.wrap{grid-template-columns:1fr;}}
+
+  /* 手机外壳 */
+  .phone-shell{background:#0e1117;border-radius:34px;padding:12px;box-shadow:0 24px 60px rgba(18,22,31,.22);}
+  .phone{background:#fff;border-radius:24px;overflow:hidden;height:min(760px,calc(100vh - 116px));min-height:560px;display:flex;flex-direction:column;}
+  .status{height:30px;display:flex;align-items:center;justify-content:space-between;
+    padding:0 18px;font-size:11px;color:#98a1b0;flex:0 0 auto;}
+  .appbar{flex:0 0 auto;padding:6px 18px 12px;display:flex;align-items:center;gap:10px;border-bottom:1px solid var(--line);}
+  .appbar-title{font-size:15px;font-weight:700;}
+  .steps{margin-left:auto;display:flex;gap:6px;align-items:center;}
+  .dot{width:6px;height:6px;border-radius:50%;background:#d3d8e2;}
+  .dot.on{background:var(--accent);}
+  .dot.done{background:#b9c6ff;}
+  #screen{flex:1 1 auto;overflow-y:auto;padding:18px 18px 0;scrollbar-width:thin;}
+  #screen::-webkit-scrollbar{width:6px;}
+  #screen::-webkit-scrollbar-thumb{background:#e2e6ef;border-radius:8px;}
+
+  .h-title{font-size:19px;font-weight:700;line-height:1.35;margin:6px 0 6px;}
+  .h-sub{font-size:12.5px;color:var(--muted);line-height:1.6;margin-bottom:16px;}
+
+  .seg{display:flex;background:var(--soft);border:1px solid var(--line);border-radius:12px;padding:4px;margin-bottom:16px;}
+  .seg button{flex:1;border:0;background:transparent;padding:9px 0;border-radius:9px;font-family:var(--font);
+    font-size:13px;color:var(--muted);cursor:pointer;transition:.18s;}
+  .seg button.active{background:#fff;color:var(--ink);font-weight:700;box-shadow:0 2px 8px rgba(18,22,31,.08);}
+
+  .field{background:var(--soft);border:1px solid var(--line);border-radius:14px;padding:13px 14px;}
+  .field textarea{width:100%;border:0;background:transparent;resize:none;font-family:var(--font);
+    font-size:13.5px;line-height:1.7;color:var(--ink);outline:none;min-height:96px;}
+  .chips{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 4px;}
+  .chip{border:1px solid var(--line);background:#fff;border-radius:999px;padding:6px 12px;font-size:12px;
+    color:#414a5c;cursor:pointer;transition:.16s;}
+  .chip:hover{border-color:#c2cffd;background:var(--accent-soft);}
+  .chip.on{border-color:var(--accent);background:var(--accent-soft);color:#2b45c9;font-weight:500;}
+
+  .btn{width:100%;border:0;border-radius:12px;padding:13px 0;font-family:var(--font);font-size:14px;
+    font-weight:700;cursor:pointer;transition:.18s;}
+  .btn-primary{background:var(--accent);color:#fff;box-shadow:0 10px 22px rgba(47,91,255,.28);}
+  .btn-primary:active{transform:translateY(1px);box-shadow:0 6px 14px rgba(47,91,255,.22);}
+  .btn-ghost{background:transparent;color:var(--muted);font-weight:500;font-size:13px;padding:10px 0;}
+
+  .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:12px;}
+  .card-h{display:flex;align-items:center;gap:8px;margin-bottom:10px;}
+  .card-h span.t{font-size:13px;font-weight:700;}
+  .tag{display:inline-flex;align-items:center;gap:6px;border-radius:999px;padding:5px 10px;font-size:11.5px;}
+  .tag-fill{background:var(--accent-soft);color:#2b45c9;}
+  .tag-line{border:1px dashed #c8d2ee;color:#5c667a;background:#fbfcff;}
+  .kv{display:flex;gap:8px;font-size:12px;color:var(--muted);margin-top:8px;line-height:1.6;}
+  .kv b{color:#3a4354;font-weight:500;}
+
+  .result{position:relative;background:#fff;border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:12px;}
+  .result.best{border-color:#bcd0ff;box-shadow:0 8px 20px rgba(47,91,255,.10);}
+  .r-top{display:flex;align-items:flex-start;gap:10px;}
+  .r-name{font-size:13.5px;font-weight:700;line-height:1.4;}
+  .score{margin-left:auto;text-align:right;flex:0 0 auto;}
+  .score b{font-size:17px;color:var(--accent);}
+  .score small{display:block;font-size:10.5px;color:var(--muted);}
+  .reasons{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 0;}
+  .reason{background:#f4f6fb;border-radius:8px;padding:5px 9px;font-size:11.5px;color:#4a5468;}
+  .reason.warn-r{background:#fff7e8;color:var(--warn);}
+  .bar{height:4px;border-radius:4px;background:#eef1f8;margin-top:12px;overflow:hidden;}
+  .bar i{display:block;height:4px;background:linear-gradient(90deg,#2f5bff,#8aa6ff);}
+
+  .notice{display:flex;gap:8px;align-items:flex-start;background:#fffaf0;border:1px solid #f5e4bf;
+    border-radius:12px;padding:11px 12px;font-size:12px;line-height:1.6;color:#8a6212;margin-bottom:14px;}
+  .okbox{background:#f2fbf6;border:1px solid #cdeedd;color:#0f7a4d;}
+
+  .q{margin-bottom:16px;}
+  .q-t{font-size:13.5px;font-weight:700;margin-bottom:9px;line-height:1.5;}
+  .opt{display:flex;align-items:center;gap:9px;border:1px solid var(--line);border-radius:11px;
+    padding:11px 12px;font-size:13px;margin-bottom:8px;cursor:pointer;background:#fff;transition:.15s;}
+  .opt:hover{border-color:#c2cffd;}
+  .opt.on{border-color:var(--accent);background:var(--accent-soft);}
+  .radio{width:16px;height:16px;border-radius:50%;border:1.5px solid #cbd2e0;flex:0 0 auto;position:relative;}
+  .opt.on .radio{border-color:var(--accent);background:var(--accent);}
+  .opt.on .radio::after{content:"";position:absolute;inset:4px;border-radius:50%;background:#fff;}
+
+  .footbar{flex:0 0 auto;padding:12px 18px 16px;border-top:1px solid var(--line);background:#fff;}
+
+  /* 右侧说明 */
+  .panel{background:#fff;border:1px solid var(--line);border-radius:20px;padding:26px 28px;
+    box-shadow:0 18px 44px rgba(18,22,31,.06);}
+  .panel h1{font-size:15px;margin:0 0 4px;font-weight:700;letter-spacing:.3px;}
+  .panel .lede{font-size:13px;color:var(--muted);line-height:1.75;margin:0 0 22px;}
+  .block{border-top:1px solid var(--line);padding:18px 0 4px;}
+  .block-title{display:flex;align-items:center;gap:8px;font-size:13px;font-weight:700;margin-bottom:10px;}
+  .num{width:20px;height:20px;border-radius:6px;background:var(--accent-soft);color:#2b45c9;
+    display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;flex:0 0 auto;}
+  .block p{font-size:12.5px;line-height:1.8;color:#3f4859;margin:0 0 10px;}
+  .mini{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-top:6px;}
+  .mini div{background:var(--soft);border-radius:10px;padding:11px 12px;}
+  .mini b{display:block;font-size:15px;color:var(--accent);margin-bottom:2px;}
+  .mini small{font-size:11.5px;color:var(--muted);line-height:1.5;}
+  .live{background:#fbfcff;border:1px dashed #ccd7f6;border-radius:12px;padding:13px 14px;margin-bottom:20px;}
+  .live .lb{font-size:11px;color:#7b87a3;letter-spacing:.6px;margin-bottom:6px;}
+  .live .lv{font-size:12.8px;line-height:1.75;color:#2c3546;}
+  table.mini-t{width:100%;border-collapse:collapse;font-size:12px;margin-top:4px;}
+  table.mini-t th,table.mini-t td{border-bottom:1px solid var(--line);padding:7px 6px;text-align:left;color:#3f4859;}
+  table.mini-t th{color:var(--muted);font-weight:500;font-size:11.5px;}
+  table.mini-t td:last-child,table.mini-t th:last-child{text-align:right;}
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="topbar-inner">
+    <div class="brand"><div class="brand-mark">拾</div><span>拾光 · 校园失物 AI 匹配助手</span></div>
+    <div class="topbar-note"><span class="pill">交互原型 v1.0</span><span>演示数据，非真实匹配结果</span></div>
+  </div>
+</header>
+
+<div class="wrap">
+  <div>
+    <div class="phone-shell">
+      <div class="phone">
+        <div class="status"><span>9:41</span><span>5G　100%</span></div>
+        <div class="appbar">
+          <div class="appbar-title" id="barTitle">发布失物</div>
+          <div class="steps" id="steps"></div>
+        </div>
+        <div id="screen"></div>
+        <div class="footbar" id="foot"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="panel">
+    <h1>这份原型在讲什么</h1>
+    <p class="lede">一个校园失物招领平台的二次迭代：把「填表单」换成「说一句话」，用语义匹配给出候选并说明理由，认领环节用特征问答替代人工核对。下面四块分别是当前步骤的说明、设计取舍、匹配规则和验证口径。</p>
+
+    <div class="live">
+      <div class="lb">当前步骤</div>
+      <div class="lv" id="liveText">第 1 步 · 描述物品：用户用自然语言描述，不必逐项填表。</div>
+    </div>
+
+    <div class="block">
+      <div class="block-title"><span class="num">1</span><span>为什么这么设计</span></div>
+      <p>v1 是规则匹配，依赖结构化字段；用户实际只会说一句话，字段填不全就匹配不到。所以第一步不是加功能，而是把输入门槛降到用户本来的表达方式。</p>
+      <p>解析一定会有错，因此把「确认卡片」做成必经步骤：AI 只负责起草，用户负责确认。这比追求解析准确率更实际。</p>
+    </div>
+
+    <div class="block">
+      <div class="block-title"><span class="num">2</span><span>匹配怎么算</span></div>
+      <table class="mini-t">
+        <tr><th>要素</th><th>权重</th><th>判定</th></tr>
+        <tr><td>物品类别</td><td>0.30</td><td>语义等价</td></tr>
+        <tr><td>关键词</td><td>0.25</td><td>命中数计分</td></tr>
+        <tr><td>地点</td><td>0.20</td><td>同楼宇 / 相邻</td></tr>
+        <tr><td>时间</td><td>0.15</td><td>24h 内满分</td></tr>
+        <tr><td>标签</td><td>0.10</td><td>重合度计分</td></tr>
+      </table>
+      <p style="margin-top:10px;">阈值：75 分以上为强匹配并推送；60–75 分为可能相关并提示补充信息；低于 60 分不展示，转为「求关注」订阅。权重是首版经验值，需在离线评测中调。</p>
+    </div>
+
+    <div class="block">
+      <div class="block-title"><span class="num">3</span><span>怎么证明有效</span></div>
+      <div class="mini">
+        <div><b>≥60%</b><small>Top3 命中率<br>20 个历史案例离线回放</small></div>
+        <div><b>≥15%</b><small>发布→认领转化<br>灰度两周，50 人</small></div>
+        <div><b>≤72h</b><small>平均找回时长<br>v1 基线待埋点补齐</small></div>
+        <div><b>≤3%</b><small>误匹配投诉<br>举报入口采集</small></div>
+      </div>
+      <p style="margin-top:12px;">先离线评测再灰度：离线成本最低、结论直接；灰度样本小，只用于发现明显问题，不做显著性结论。</p>
+    </div>
+
+    <div class="block">
+      <div class="block-title"><span class="num">4</span><span>边界与不做的事</span></div>
+      <p>联系方式仅在认领通过后对双方可见；照片默认模糊；管理员操作留痕。不做跨校交易、不做付费悬赏、不做实时定位追踪——这三项都会把产品带离校园场景。</p>
+  </div>
+</div>
+</div>
+
+<script>
+const DATA = {
+  parsed: [
+    {k:'类别', v:'蓝牙耳机', type:'fill'},
+    {k:'颜色', v:'黑色', type:'fill'},
+    {k:'地点', v:'三教三楼自习室', type:'fill'},
+    {k:'时间', v:'昨天 15:00–16:00', type:'fill'},
+    {k:'特征', v:'充电盒有贴纸', type:'line'},
+  ],
+  results: [
+    {name:'黑色蓝牙耳机（充电盒有卡通贴纸）', score:86, why:['同一楼宇：三教三楼','时间相差 2 小时','同为黑色、耳机类'], warn:'', place:'三教三楼自习室 · 昨天 14:12 捡到'},
+    {name:'黑色入耳式耳机（无充电盒）', score:62, why:['同一楼宇：三教三楼','时间相差 20 小时','描述未提到贴纸'], warn:'缺少「贴纸」这一关键特征', place:'三教二楼走廊 · 今天 10:30 捡到'},
+    {name:'深灰色蓝牙耳机（带充电盒）', score:51, why:['类别一致','地点相邻：四教','时间相差 1 天'], warn:'颜色与「黑色」可能有偏差', place:'四教一层 · 前天 16:40 捡到'}
+  ]
+};
+
+const SCREENS = {
+  home: {
+    title:'发布失物',
+    live:'第 1 步 · 描述物品：用户用自然语言描述，不必逐项填表。系统把「说一句话」当作默认输入，快捷标签只是加速，不是必填。',
+    step:1
+  },
+  confirm: {
+    title:'确认信息',
+    live:'第 2 步 · 确认解析：AI 只负责起草，用户负责确认。每个标签都可点选修改或删除，避免解析错误直接进入匹配。',
+    step:2
+  },
+  results: {
+    title:'匹配结果',
+    live:'第 3 步 · 候选与理由：不只给百分比，而是给出「同在三教、时间差 2 小时」这类可核对的理由，让用户自己判断。',
+    step:3
+  },
+  verify: {
+    title:'认领核验',
+    live:'第 4 步 · 特征问答：从拾到者填写但未公开的特征里抽两题，答对两项才开放联系方式，替代管理员人工核对。',
+    step:4
+  },
+  done: {
+    title:'认领申请',
+    live:'第 5 步 · 闭环：认领申请提交后由拾到者确认，双方联系方式才互可见。这一步同时是转化率指标的采集点。',
+    step:4
+  }
+};
+
+let state = { screen:'home', role:'loser', text:'黑色蓝牙耳机，昨天下午三四点在三教三楼自习室丢的，充电盒上贴了张卡通贴纸。', answers:{}, claimed:null };
+
+function renderSteps(){
+  const n = SCREENS[state.screen].step;
+  let html='';
+  for(let i=1;i<=4;i++){
+    const cls = i<n ? 'dot done' : (i===n ? 'dot on' : 'dot');
+    html += '<div class="'+cls+'"></div>';
+  }
+  document.getElementById('steps').innerHTML = html;
+  document.getElementById('barTitle').textContent = SCREENS[state.screen].title;
+  document.getElementById('liveText').textContent = SCREENS[state.screen].live;
+}
+
+function render(){
+  const s = state.screen;
+  const el = document.getElementById('screen');
+  const foot = document.getElementById('foot');
+  renderSteps();
+
+  if(s==='home'){
+    el.innerHTML = `
+      <div class="h-title">丢了什么？说一句话就行</div>
+      <div class="h-sub">不必逐项填表。时间、地点说个大概也可以，系统会先整理成标签，再由你确认。</div>
+      <div class="seg">
+        <button class="${state.role==='loser'?'active':''}" onclick="setRole('loser')">我是失主</button>
+        <button class="${state.role==='finder'?'active':''}" onclick="setRole('finder')">我捡到了</button>
+      </div>
+      <div class="field">
+        <textarea id="ta" placeholder="例如：黑色耳机，昨天下午在三教三楼丢的">${state.text}</textarea>
+      </div>
+      <div class="chips">
+        <div class="chip on" onclick="this.classList.toggle('on')">耳机</div>
+        <div class="chip" onclick="this.classList.toggle('on')">水杯</div>
+        <div class="chip" onclick="this.classList.toggle('on')">钥匙</div>
+        <div class="chip" onclick="this.classList.toggle('on')">校园卡</div>
+        <div class="chip" onclick="this.classList.toggle('on')">雨伞</div>
+      </div>
+      <div class="kv"><b>提示</b><span>补充颜色、挂饰、贴纸之类的细节，匹配会更准。没有也没关系。</span></div>
+    `;
+    foot.innerHTML = `<button class="btn btn-primary" onclick="go('confirm')">智能整理并匹配</button>
+      <div class="kv" style="justify-content:center;margin-top:8px;"><span>平均整理耗时 &lt; 2 秒</span></div>`;
+  }
+
+  if(s==='confirm'){
+    const tags = DATA.parsed.map((p,i)=>`<div class="tag ${p.type}" onclick="editTag(${i})"><span>${p.k}：${p.v}</span><span style="opacity:.55">改</span></div>`).join('');
+    el.innerHTML = `
+      <div class="h-title">这是系统整理出的信息</div>
+      <div class="h-sub">点任意标签可以修改。确认后才会进入匹配，解析错了不会直接影响结果。</div>
+      <div class="notice"><span>!</span><span>以下为系统解析结果，请确认后再匹配。</span></div>
+      <div class="card">
+        <div class="card-h"><span class="t">结构化字段</span><span class="tag tag-fill" style="margin-left:auto;">5 项</span></div>
+        <div class="chips" style="margin:0;">${tags}</div>
+      </div>
+      <div class="card">
+        <div class="card-h"><span class="t">原始描述</span></div>
+        <div class="kv"><span>${state.text}</span></div>
+      </div>
+      <div class="card">
+        <div class="card-h"><span class="t">隐私处理</span></div>
+        <div class="kv"><span>联系方式不会公开；认领通过后才对双方可见。照片默认模糊。</span></div>
+      </div>
+    `;
+    foot.innerHTML = `<button class="btn btn-primary" onclick="go('results')">确认，开始匹配</button>
+      <button class="btn btn-ghost" onclick="go('home')">返回修改描述</button>`;
+  }
+
+  if(s==='results'){
+    const tierLabel = (n) => n >= 75 ? '强匹配' : n >= 60 ? '可能相关' : '弱线索';
+    const cards = DATA.results.map((r,i)=>`
+      <div class="result ${i===0?'best':''}">
+        <div class="r-top">
+          <div class="r-name">${r.name}<div class="kv" style="margin-top:4px;"><span>${r.place}</span></div></div>
+          <div class="score"><b>${tierLabel(r.score)}</b><small>${r.score} 分（满分 100）</small></div>
+        </div>
+        <div class="reasons">${r.why.map(w=>`<div class="reason">${w}</div>`).join('')}${r.warn?`<div class="reason warn-r">${r.warn}</div>`:''}</div>
+        <div class="bar"><i style="width:${r.score}%"></i></div>
+        <div style="margin-top:12px;"><button class="btn btn-primary" style="padding:10px 0;font-size:13px;box-shadow:none;" onclick="startVerify(${i})">这是我的，发起认领</button></div>
+      </div>`).join('');
+    el.innerHTML = `
+      <div class="h-title">找到 3 个可能的物品</div>
+      <div class="h-sub">按分数排序，标签表示可信程度，不代表概率；重点看理由对不对得上</div>
+      <div class="notice"><span>i</span><span>低于 60 分的记录不会展示。没找到可以先订阅，出现新上报时通知你。</span></div>
+      ${cards}
+      <div class="kv" style="margin:6px 0 18px;"><b>都不是</b><span>把这三条排除后，系统会扩大时间与地点范围再试一次。</span></div>
+    `;
+    foot.innerHTML = `<button class="btn btn-ghost" onclick="go('home')">补充描述再匹配一次</button>`;
+  }
+
+  if(s==='verify'){
+    el.innerHTML = `
+      <div class="h-title">回答两个问题</div>
+      <div class="h-sub">这两项特征只有真正的主人才知道，用于替代人工核对。</div>
+      <div class="notice"><span>!</span><span>连续答错 3 次将转管理员人工处理。</span></div>
+      <div class="card">
+        <div class="q">
+          <div class="q-t">1. 充电盒上的贴纸是什么图案？</div>
+          ${['卡通猫','纯色无图案','明星头像'].map((o,i)=>`<div class="opt ${state.answers['q1']===i?'on':''}" onclick="ans('q1',${i})"><div class="radio"></div><span>${o}</span></div>`).join('')}
+        </div>
+        <div class="q" style="margin-bottom:4px;">
+          <div class="q-t">2. 耳机大概是什么时候丢的？</div>
+          ${['昨天下午','前天晚上','一周前'].map((o,i)=>`<div class="opt ${state.answers['q2']===i?'on':''}" onclick="ans('q2',${i})"><div class="radio"></div><span>${o}</span></div>`).join('')}
+        </div>
+      </div>
+    `;
+    const ready = state.answers['q1']!==undefined && state.answers['q2']!==undefined;
+    foot.innerHTML = `<button class="btn btn-primary" style="${ready?'':'opacity:.45;box-shadow:none;'}" onclick="${ready?'submitVerify()':''}">提交认领申请</button>`;
+  }
+
+  if(s==='done'){
+    el.innerHTML = `
+      <div class="h-title">认领申请已提交</div>
+      <div class="h-sub">两项特征与发布信息一致，已同步给对方。</div>
+      <div class="card okbox">
+        <div class="card-h"><span class="t">下一步</span></div>
+        <div class="kv"><span>对方确认后，双方联系方式才会互可见。请在 48 小时内回应，超时自动关闭申请。</span></div>
+      </div>
+      <div class="card">
+        <div class="card-h"><span class="t">这次交互产出的数据</span></div>
+        <div class="kv"><b>解析修改</b><span>0 项</span></div>
+        <div class="kv"><b>查看候选</b><span>3 条</span></div>
+        <div class="kv"><b>认领发起</span><span>1 次（计入发布→认领转化）</span></div>
+      </div>
+    `;
+    foot.innerHTML = `<button class="btn btn-ghost" onclick="reset()">重新体验一遍</button>`;
+  }
+}
+
+function setRole(r){ state.role=r; render(); }
+function go(s){ if(s==='confirm'){ const ta=document.getElementById('ta'); if(ta) state.text=ta.value.trim(); } state.screen=s; render(); }
+function editTag(i){
+  const p = DATA.parsed[i];
+  const v = prompt(p.k+'（当前：'+p.v+'）', p.v);
+  if(v!==null && v.trim()){ p.v = v.trim(); render(); }
+}
+function startVerify(i){ state.claimed = i; state.answers={}; state.screen='verify'; render(); }
+function ans(k,v){ state.answers[k]=v; render(); }
+function submitVerify(){ state.screen='done'; render(); }
+function reset(){ state={screen:'home', role:'loser', text:'黑色蓝牙耳机，昨天下午三四点在三教三楼自习室丢的，充电盒上贴了张卡通贴纸。', answers:{}, claimed:null}; render(); }
+
+render();
+
+/* 支持直链到指定步骤：?s=home|confirm|results|verify|done */
+(function(){
+  const s = new URLSearchParams(location.search).get('s');
+  if(s && SCREENS[s]){
+    state.screen = s;
+    if(s==='verify'){ state.answers={q1:0}; }
+    if(s==='done'){ state.answers={q1:0,q2:0}; }
+    render();
+  }
+})();
+</script>
+</body>
+</html>
+
